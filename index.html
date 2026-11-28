@@ -223,14 +223,9 @@
     }
 
     .stage-wrapper.backdrop-checker {
-      background-color: #f7f8fb;
-      background-image:
-        linear-gradient(45deg, #e7ebf1 25%, transparent 25%),
-        linear-gradient(-45deg, #e7ebf1 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, #e7ebf1 75%),
-        linear-gradient(-45deg, transparent 75%, #e7ebf1 75%);
-      background-size: 24px 24px;
-      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+      /* A transparência continua existindo no canvas/exportação; o quadriculado é apenas visual. */
+      background-color: transparent;
+      background-image: none;
     }
 
     .stage-wrapper.backdrop-dark {
@@ -1044,7 +1039,7 @@
     }
 
     .upload-row > .btn { flex: 1 1 0; min-width: 0; width: auto; }
-    .camera-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .camera-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
     .camera-actions[hidden] { display: none !important; }
     .camera-status { font-size: .76rem; color: var(--text-secondary); text-align: center; min-height: 1.1em; }
     #cameraBtn[aria-pressed="true"] { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
@@ -1139,6 +1134,7 @@
           <button type="button" id="switchCameraBtn" class="btn btn-secondary">Virar câmera</button>
           <button type="button" id="capturePhotoBtn" class="btn btn-secondary">Capturar foto</button>
           <button type="button" id="stopCameraBtn" class="btn btn-secondary">Desligar câmera</button>
+          <button type="button" id="mirrorCameraBtn" class="btn btn-secondary" aria-pressed="false">Espelhar: não</button>
         </div>
         <div id="cameraStatus" class="camera-status" role="status" aria-live="polite"></div>
 
@@ -1905,6 +1901,8 @@
       let lastCameraFrameAt = 0;
       let cameraCanvas = null;
       let cameraCanvasCtx = null;
+      let cameraMirrored = false;
+      const mirrorCameraBtn = document.getElementById('mirrorCameraBtn');
 
       let rafPending = false;
       function scheduleRender() {
@@ -2078,6 +2076,18 @@
         }
       }
 
+      function drawCameraToCanvas() {
+        if (!cameraVideo || !cameraCanvasCtx || !cameraCanvas) return;
+        cameraCanvasCtx.save();
+        cameraCanvasCtx.clearRect(0, 0, cameraCanvas.width, cameraCanvas.height);
+        if (cameraMirrored) {
+          cameraCanvasCtx.translate(cameraCanvas.width, 0);
+          cameraCanvasCtx.scale(-1, 1);
+        }
+        cameraCanvasCtx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+        cameraCanvasCtx.restore();
+      }
+
       function updateCameraFrame(timestamp = 0) {
         if (!cameraStream || !cameraVideo || cameraVideo.readyState < 2 || !cameraCanvasCtx) return;
         if (timestamp - lastCameraFrameAt < 33) {
@@ -2085,7 +2095,7 @@
           return;
         }
         lastCameraFrameAt = timestamp;
-        cameraCanvasCtx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+        drawCameraToCanvas();
         uploadSourceToTexture(cameraCanvas, cameraCanvas.width, cameraCanvas.height, false);
         render();
         cameraFrameRaf = requestAnimationFrame(updateCameraFrame);
@@ -2099,9 +2109,19 @@
         if (!cameraStream) return;
         startCamera(cameraFacingMode === 'environment' ? 'user' : 'environment');
       });
+      mirrorCameraBtn.addEventListener('click', () => {
+        cameraMirrored = !cameraMirrored;
+        mirrorCameraBtn.setAttribute('aria-pressed', String(cameraMirrored));
+        mirrorCameraBtn.textContent = cameraMirrored ? 'Espelhar: sim' : 'Espelhar: não';
+        if (cameraStream) {
+          drawCameraToCanvas();
+          uploadSourceToTexture(cameraCanvas, cameraCanvas.width, cameraCanvas.height, false);
+          render();
+        }
+      });
       capturePhotoBtn.addEventListener('click', () => {
         if (!cameraStream || !cameraCanvas) return;
-        cameraCanvasCtx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+        drawCameraToCanvas();
         uploadSourceToTexture(cameraCanvas, cameraCanvas.width, cameraCanvas.height, true);
         state.imageName = 'liquid-glass-booth-camera';
         stopCamera(false);
