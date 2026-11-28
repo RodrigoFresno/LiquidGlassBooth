@@ -1,0 +1,2540 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Liquid Glass Booth">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="./icons/icon-512.png">
+  <title>Liquid Glass Booth</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@300..800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-canvas: #e9eef1;
+      --bg-surface: rgba(255, 255, 255, 0.72);
+      --bg-surface-soft: rgba(255, 255, 255, 0.58);
+      --bg-inset: rgba(235, 240, 244, 0.72);
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-strong: rgba(15, 23, 42, 0.16);
+      --text-primary: #111318;
+      --text-secondary: #58606e;
+      --text-muted: #788191;
+      --accent: #14171d;
+      --accent-hover: #272c36;
+      --accent-soft: rgba(20, 23, 29, 0.08);
+      --focus-ring: #1d4ed8;
+      --track-bg: #868f9e;
+      --scrollbar-track: #ffffff;
+      --scrollbar-thumb: #b4bcc9;
+      --radius-lg: 26px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
+      --shadow-card:
+        0 1px 2px rgba(15, 23, 42, 0.04),
+        0 14px 34px rgba(15, 23, 42, 0.06);
+      --shadow-tactile:
+        0 1px 2px rgba(15, 23, 42, 0.07),
+        0 4px 12px rgba(15, 23, 42, 0.05);
+      --font-sans: "Funnel Display", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
+    @supports not (scrollbar-color: auto) {
+      :root {
+        scrollbar-width: auto;
+      }
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--scrollbar-track);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: var(--scrollbar-thumb);
+        border-radius: 999px;
+      }
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: var(--font-sans);
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      background-image: url('./wallpaper.jpg'), url('./wallpaper.jpg');
+      background-size: auto 100%, cover;
+      background-position: center center, center center;
+      background-repeat: no-repeat, no-repeat;
+      background-attachment: fixed;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(18px, 3vw, 34px);
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1440px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .app-header {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 0 6px;
+    }
+
+    .brand {
+      --tint: 255 255 255;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0.75rem 2rem;
+      border: 1px solid rgb(255 255 255 / 0.62);
+      border-radius: 999px;
+      background: rgb(var(--tint) / 0.28);
+      -webkit-backdrop-filter: blur(18px) saturate(175%);
+      backdrop-filter: blur(18px) saturate(175%);
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.78), inset 0 -1px 0 rgb(25 42 58 / 0.08), 0 8px 26px rgb(36 55 72 / 0.16);
+      color: #263746;
+      transition: transform 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.05rem, 2vw, 1.38rem);
+      font-weight: 700;
+      letter-spacing: .015em;
+      line-height: 1;
+      color: #263746;
+      text-transform: none;
+      text-shadow: 0 1px 0 rgb(255 255 255 / .72);
+      white-space: nowrap;
+    }
+
+    .brand-orb, .brand p { display: none; }
+
+    .spec-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .pill-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(320px, 410px);
+      gap: 22px;
+      align-items: stretch;
+      min-height: 0;
+      flex: 1 1 auto;
+    }
+
+    @media (min-width: 881px) {
+      html, body { height: 100%; overflow: hidden; }
+      body { min-height: 100svh; padding: 18px clamp(18px, 3vw, 34px); }
+      .app-shell { height: calc(100svh - 36px); min-height: 0; }
+      .app-header { flex: 0 0 auto; }
+      .stage-panel { position: sticky; top: 0; min-height: 0; height: 100%; justify-content: center; overflow: hidden; }
+      .stage-wrapper { width: min(100%, calc(100svh - 330px)); max-height: calc(100svh - 330px); }
+      .controls-panel { min-height: 0; height: 100%; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+      .app-footer { flex: 0 0 auto; }
+    }
+
+    .glass-card {
+      background: var(--bg-surface);
+      -webkit-backdrop-filter: blur(20px) saturate(155%);
+      backdrop-filter: blur(20px) saturate(155%);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: var(--radius-lg);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        var(--shadow-card);
+    }
+
+    /* Stage / Preview Area */
+    .stage-panel {
+      padding: clamp(18px, 2.5vw, 28px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      aspect-ratio: 1 / 1;
+      border-radius: 24px;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .stage-wrapper.backdrop-checker {
+      background-color: #f7f8fb;
+      background-image:
+        linear-gradient(45deg, #e7ebf1 25%, transparent 25%),
+        linear-gradient(-45deg, #e7ebf1 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #e7ebf1 75%),
+        linear-gradient(-45deg, transparent 75%, #e7ebf1 75%);
+      background-size: 24px 24px;
+      background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+    }
+
+    .stage-wrapper.backdrop-dark {
+      background: radial-gradient(circle at 50% 35%, #1d212b 0%, #0e1016 100%);
+    }
+
+    .stage-wrapper.backdrop-light {
+      background: radial-gradient(circle at 50% 30%, #ffffff 0%, #eceff4 100%);
+    }
+
+    .stage-wrapper.is-dragover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(20, 23, 29, 0.14);
+    }
+
+    .stage-wrapper.has-image {
+      cursor: grab;
+    }
+
+    .stage-wrapper.is-panning {
+      cursor: grabbing;
+    }
+
+    #glCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 0;
+      filter: drop-shadow(0 18px 34px rgba(15, 23, 42, 0.16));
+    }
+
+    .empty-overlay {
+      position: absolute;
+      inset: 18px;
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 32px;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.86);
+      border: 1.5px dashed rgba(15, 23, 42, 0.22);
+      backdrop-filter: blur(10px);
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .empty-overlay:hover {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.94);
+    }
+
+    .empty-overlay.hidden {
+      display: none;
+    }
+
+    .upload-icon {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-tactile);
+    }
+
+    .empty-overlay strong {
+      font-size: 1.02rem;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .empty-overlay span {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      max-width: 260px;
+      line-height: 1.45;
+    }
+
+    .compare-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      background: rgba(17, 19, 24, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .compare-badge.visible {
+      opacity: 1;
+    }
+
+    .stage-footer {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stage-hint {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .backdrop-switcher {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      gap: 2px;
+    }
+
+    .backdrop-btn {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .backdrop-btn[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
+    }
+
+    .backdrop-btn:focus-visible,
+    button:focus-visible,
+    summary:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 3px;
+    }
+
+    /* Instagram Preview Card (Light Mode) */
+    .ig-preview-bar {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-soft);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .ig-profile-mock {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ig-ring {
+      width: 60px;
+      height: 60px;
+      padding: 2.5px;
+      border-radius: 50%;
+      background: linear-gradient(45deg, #feda75 0%, #fa7e1e 25%, #d62976 50%, #962fbf 75%, #4f5bd5 100%);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .ig-ring-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #ffffff;
+      padding: 2.5px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .ig-ring-inner canvas,
+    .ig-mini-avatar canvas {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .ig-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .ig-meta strong {
+      font-size: 0.85rem;
+      font-weight: 650;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .ig-meta span {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .ig-mini-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      flex-shrink: 0;
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .upload-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .file-input-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      padding: 11px 16px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      box-shadow: var(--shadow-tactile);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg-surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
+        0 8px 20px rgba(17, 19, 24, 0.22);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface-soft);
+      font-size: 0.82rem;
+      padding: 9px 12px;
+      font-weight: 600;
+      box-shadow: none;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-inset);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .photo-meta {
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .photo-meta .filename {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 210px;
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    /* Slider Groups (per modern-web-guidance slider guide) */
+    .control-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .hero-slider-card {
+      padding: 14px 16px 10px;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-soft);
+      border: 1px solid var(--border-subtle);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.03);
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .control-header label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .hero-slider-card .control-header label {
+      font-size: 0.94rem;
+      font-weight: 650;
+    }
+
+    .value-pill {
+      font-variant-numeric: tabular-nums;
+      font-size: 0.75rem;
+      font-weight: 650;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      padding: 2px 9px;
+      border-radius: 999px;
+      min-width: 48px;
+      text-align: center;
+    }
+
+    input[type="range"] {
+      --slider-track-size: 0.36rem;
+      --slider-thumb-size: 1.2rem;
+      --slider-track-radius: 999px;
+      --slider-thumb-radius: 50%;
+      --slider-track-color: var(--track-bg);
+      --slider-fill-color: var(--accent);
+      --slider-thumb-color: #ffffff;
+      --slider-direction: to right;
+
+      --attr-min: attr(min type(<number>), 0);
+      --attr-max: attr(max type(<number>), 100);
+      --control-value: attr(value type(<number>), 50);
+      --slider-progress: calc(
+        progress(var(--control-value), var(--attr-min), var(--attr-max)) * 100%
+      );
+
+      appearance: none;
+      inline-size: 100%;
+      block-size: 2.2rem;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    @supports not (opacity: progress(1, 0, 100)) {
+      input[type="range"] {
+        --slider-progress: calc(
+          (var(--control-value) - var(--attr-min)) /
+          (var(--attr-max) - var(--attr-min)) * 100%
+        );
+      }
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: linear-gradient(
+        var(--slider-direction),
+        var(--slider-fill-color) var(--slider-progress),
+        var(--slider-track-color) var(--slider-progress)
+      );
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      margin-block-start: calc(
+        (var(--slider-track-size) - var(--slider-thumb-size)) / 2
+      );
+      border: 2px solid var(--slider-fill-color);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    input[type="range"]::-moz-range-track {
+      block-size: var(--slider-track-size);
+      border: 0;
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-track-color);
+    }
+
+    input[type="range"]::-moz-range-progress {
+      block-size: var(--slider-track-size);
+      border-radius: var(--slider-track-radius);
+      background: var(--slider-fill-color);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      inline-size: var(--slider-thumb-size);
+      block-size: var(--slider-thumb-size);
+      border: 2px solid var(--slider-fill-color);
+      border-radius: var(--slider-thumb-radius);
+      background: var(--slider-thumb-color);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 4px;
+      border-radius: 6px;
+    }
+
+    .slider-scale-hints {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: -6px;
+    }
+
+    /* Native Details Accordion (per modern-web-guidance accordion guide) */
+    details.advanced-panel {
+      border-radius: var(--radius-md);
+      background: var(--bg-surface-soft);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+    }
+
+    details.advanced-panel > summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 0.6ch;
+      padding: 12px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.advanced-panel > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.advanced-panel > summary:hover {
+      color: var(--text-primary);
+    }
+
+    details.advanced-panel > summary::before {
+      content: "";
+      inline-size: 1em;
+      block-size: 1em;
+      flex-shrink: 0;
+      background-color: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E") no-repeat center / contain;
+      rotate: -90deg;
+    }
+
+    details.advanced-panel[open] > summary::before {
+      rotate: 0deg;
+    }
+
+    details.advanced-panel::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      contain: layout;
+    }
+
+    details.advanced-panel:not([open])::details-content {
+      block-size: 0;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      details.advanced-panel > summary::before {
+        transition: rotate 0.2s ease;
+      }
+      details.advanced-panel::details-content {
+        transition: block-size 0.28s ease-in-out, content-visibility 0.28s ease-in-out, display 0.28s ease-in-out;
+        transition-behavior: allow-discrete;
+      }
+    }
+
+    .advanced-body {
+      padding: 8px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-inset);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 7px 4px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .segmented button[aria-pressed="true"] {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.10);
+    }
+
+    .utility-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .export-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .export-status {
+      min-height: 1.2em;
+      font-size: 0.78rem;
+      font-weight: 550;
+      color: #15803d;
+      text-align: center;
+    }
+
+    .error-banner {
+      display: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      font-size: 0.84rem;
+    }
+
+    .error-banner.visible {
+      display: block;
+    }
+
+    .app-footer {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 6px 0 2px;
+    }
+
+    .visit-counter {
+      font-size: 0.72rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.04em;
+      color: #8b94a3;
+      user-select: none;
+    }
+
+    /* Native modal fallback for saving to mobile photo gallery when Web Share isn't available */
+    dialog.gallery-dialog {
+      max-width: min(92vw, 400px);
+      width: 100%;
+      padding: 18px;
+      border-radius: 22px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.24);
+    }
+
+    dialog.gallery-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+    }
+
+    .gallery-dialog-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .gallery-dialog-inner p {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .gallery-dialog-inner img {
+      width: 100%;
+      max-width: 280px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      display: block;
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+    }
+
+
+    select.btn { appearance: auto; text-align: left; min-height: 44px; }
+    .app-header { padding: 4px 2px 8px; }
+    .stage-wrapper { background-color: rgba(247,248,251,.82); }
+    .stage-wrapper.shape-circle .empty-overlay { border-radius: 50%; }
+    .stage-wrapper.shape-squircle .empty-overlay { border-radius: 28%; }
+    .stage-wrapper.shape-rounded .empty-overlay { border-radius: 22%; }
+    .stage-wrapper.shape-square .empty-overlay { border-radius: 5%; }
+    .stage-wrapper.shape-capsule .empty-overlay { border-radius: 999px; }
+    @media (max-width: 880px) {
+      body { background-color: #e9eef1; background-image: url('./wallpaper.jpg'); background-size: cover; background-position: center top; background-attachment: scroll; }
+      .app-header { padding: 3px 4px; }
+      .controls-panel { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+    }
+
+    @media (max-width: 880px) {
+      body {
+        padding: 10px 12px calc(18px + env(safe-area-inset-bottom));
+      }
+
+      .app-shell {
+        gap: 10px;
+      }
+
+      .brand { min-height: 42px; padding: .62rem 1.35rem; }
+      .brand h1 { font-size: clamp(.92rem, 4.25vw, 1.12rem); }
+
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      /* Sticky always-visible circular preview while scrolling through every slider on mobile */
+      .stage-panel {
+        position: sticky;
+        top: 6px;
+        z-index: 20;
+        padding: 10px 12px;
+        gap: 8px;
+        border-radius: 22px;
+        background: rgba(255, 255, 255, 0.68);
+        backdrop-filter: blur(20px) saturate(160%);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow:
+          0 1px 2px rgba(15, 23, 42, 0.06),
+          0 10px 26px rgba(15, 23, 42, 0.10);
+      }
+
+      /* Large preview (reference layout) while still leaving room to scroll sliders below */
+      .stage-wrapper {
+        width: min(100%, 46svh);
+        max-width: none;
+        padding: 10px;
+        border-radius: 22px;
+      }
+
+      .empty-overlay {
+        inset: 8px;
+        padding: 14px;
+        gap: 6px;
+      }
+
+      .upload-icon {
+        width: 36px;
+        height: 36px;
+      }
+
+      .empty-overlay strong {
+        font-size: 0.84rem;
+      }
+
+      .empty-overlay span {
+        font-size: 0.70rem;
+      }
+
+      .stage-footer {
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .stage-hint {
+        font-size: 0.74rem;
+      }
+
+      .ig-preview-bar {
+        display: none;
+      }
+
+      .controls-panel {
+        background: rgba(255,255,255,.76);
+        -webkit-backdrop-filter: blur(20px) saturate(160%);
+        backdrop-filter: blur(20px) saturate(160%);
+        padding: 16px;
+        gap: 13px;
+        border-radius: 22px;
+      }
+
+      input[type="range"] {
+        block-size: 2.5rem;
+      }
+    }
+
+    /* Booth workspace: preview remains visible while the controls have their own scroll area */
+    @media (max-width: 880px) {
+      html, body { height: 100%; min-height: 100%; overflow: hidden; }
+      body { height: 100svh; min-height: 100svh; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
+      .app-shell { height: 100%; min-height: 0; gap: 8px; }
+      .app-header { flex: 0 0 auto; min-height: 42px; }
+      .workspace { flex: 1 1 auto; min-height: 0; height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(170px, 38svh) minmax(0, 1fr); gap: 8px; }
+      .stage-panel { position: relative; top: auto; z-index: 2; min-height: 0; height: 100%; padding: 7px 10px; gap: 4px; overflow: hidden; }
+      .stage-wrapper { width: auto; height: min(100%, 34svh); max-width: min(100%, 34svh); max-height: 34svh; aspect-ratio: 1 / 1; padding: 7px; }
+      .stage-footer { min-height: 18px; }
+      .stage-hint { font-size: .68rem; }
+      .controls-panel { background: rgba(255,255,255,.76); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 12px; gap: 11px; scrollbar-gutter: stable; }
+      .app-footer { display: none; }
+      .ig-preview-bar { display: none; }
+    }
+    @media (max-width: 420px) {
+      .brand { min-height: 40px; padding: .58rem 1.2rem; }
+      .brand h1 { font-size: .92rem; }
+      .workspace { grid-template-rows: minmax(160px, 35svh) minmax(0, 1fr); }
+      .stage-wrapper { height: min(100%, 31svh); max-height: 31svh; }
+      .camera-actions { grid-template-columns: 1fr 1fr; }
+    }
+
+    .upload-row > .btn { flex: 1 1 0; min-width: 0; width: auto; }
+    .camera-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .camera-actions[hidden] { display: none !important; }
+    .camera-status { font-size: .76rem; color: var(--text-secondary); text-align: center; min-height: 1.1em; }
+    #cameraBtn[aria-pressed="true"] { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
+    .camera-live-indicator { position: absolute; z-index: 4; top: 12px; left: 12px; display: none; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; color: #fff; background: rgba(15,23,42,.76); font-size: .72rem; font-weight: 650; backdrop-filter: blur(10px); }
+    .camera-live-indicator.visible { display: inline-flex; }
+    .camera-live-indicator::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,.2); }
+  
+
+    /* Liquid Glass: somente o fundo dos dois paineis externos.
+       Os controles internos preservam integralmente seus estilos originais. */
+    .stage-panel,
+    .controls-panel {
+      background: rgba(255, 255, 255, 0.10) !important;
+      background-image: none !important;
+      -webkit-backdrop-filter: blur(18px) saturate(155%) !important;
+      backdrop-filter: blur(18px) saturate(155%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.24) !important;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.22),
+                  0 8px 24px rgba(15,23,42,.08) !important;
+    }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand" role="img" aria-label="Liquid Glass Booth"><h1>Liquid Glass Booth</h1></div>
+    </header>
+
+    <div id="webglError" class="error-banner" role="alert">
+      Seu navegador não conseguiu inicializar o motor WebGL. Tente habilitar aceleração de hardware ou abrir em Chrome, Edge, Safari ou Firefox atualizados.
+    </div>
+
+    <main class="workspace">
+      <!-- Left: Circular Optical Preview -->
+      <section class="glass-card stage-panel" aria-label="Pré-visualização do Liquid Glass">
+        <div id="stageWrapper" class="stage-wrapper backdrop-checker">
+          <canvas id="glCanvas" width="1920" height="1920" aria-label="Pré-visualização do Liquid Glass"></canvas>
+          <span id="compareBadge" class="compare-badge">Original (sem vidro)</span>
+          <span id="cameraLiveIndicator" class="camera-live-indicator">AO VIVO</span>
+
+          <div id="emptyOverlay" class="empty-overlay" role="button" tabindex="0" aria-label="Enviar foto para aplicar efeito Liquid Glass">
+            <div class="upload-icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+            </div>
+            <strong>Suba sua foto aqui</strong>
+            <span>Clique para escolher ou arraste uma imagem JPG, PNG ou WebP. Tudo processado localmente.</span>
+          </div>
+        </div>
+
+        <div class="stage-footer">
+          <span class="stage-hint" id="stageHint">Arraste a foto para enquadrar • Role para zoom</span>
+        </div>
+
+        <div class="ig-preview-bar" aria-label="Simulação de avatar no Instagram">
+          <div class="ig-profile-mock">
+            <div class="ig-ring">
+              <div class="ig-ring-inner">
+                <canvas id="igPreviewLarge" width="120" height="120" aria-hidden="true"></canvas>
+              </div>
+            </div>
+            <div class="ig-meta">
+              <strong>Preview Avatar Instagram</strong>
+              <span>Visualização em tamanho real de perfil e stories</span>
+            </div>
+          </div>
+          <div class="ig-mini-avatar" title="Tamanho em comentários e feed">
+            <canvas id="igPreviewSmall" width="72" height="72" aria-hidden="true"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Controls -->
+      <aside class="glass-card controls-panel" aria-label="Controles do efeito">
+        <input id="fileInput" class="file-input-hidden" type="file" accept="image/*">
+
+        <div class="upload-row">
+          <button type="button" id="uploadBtn" class="btn btn-full">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span id="uploadBtnLabel">Escolher foto</span>
+          </button>
+          <button type="button" id="cameraBtn" class="btn btn-secondary btn-full" aria-pressed="false">Ativar câmera</button>
+        </div>
+        <div id="cameraActions" class="camera-actions" hidden>
+          <button type="button" id="switchCameraBtn" class="btn btn-secondary">Virar câmera</button>
+          <button type="button" id="capturePhotoBtn" class="btn btn-secondary">Capturar foto</button>
+          <button type="button" id="stopCameraBtn" class="btn btn-secondary">Desligar câmera</button>
+        </div>
+        <div id="cameraStatus" class="camera-status" role="status" aria-live="polite"></div>
+
+
+
+        <section class="control-block" aria-label="Formato do elemento">
+          <div class="control-header"><label for="shapeSelect">Formato do Liquid Glass</label></div>
+          <select id="shapeSelect" class="btn btn-full" aria-label="Formato do elemento">
+            <option value="0">Círculo</option>
+            <option value="1">Squircle</option>
+            <option value="2">Quadrado arredondado</option>
+            <option value="3">Quadrado</option>
+            <option value="4">Pílula / Cápsula</option>
+          </select>
+          <div class="control-header"><label for="bgModeSelect">Fundo da imagem</label></div>
+          <select id="bgModeSelect" class="btn btn-full" aria-label="Fundo da exportação">
+            <option value="0">Transparente</option>
+            <option value="2">Branco</option>
+            <option value="1">Escuro</option>
+            <option value="3">Foto desfocada</option>
+          </select>
+        </section>
+
+        <!-- Primary Control: Refraction Slider -->
+        <div class="control-block hero-slider-card">
+          <div class="control-header">
+            <label for="refractionSlider">Efeito Refratório</label>
+            <span class="value-pill" id="refractionValue">70%</span>
+          </div>
+          <input type="range" id="refractionSlider" min="0" max="150" step="1" value="70" aria-valuetext="70%">
+        </div>
+
+        <!-- Fisheye Lens Slider -->
+        <div class="control-block">
+          <div class="control-header">
+            <label for="fisheyeSlider">Lente Olho de Peixe</label>
+            <span class="value-pill" id="fisheyeValue">0%</span>
+          </div>
+          <input type="range" id="fisheyeSlider" min="0" max="100" step="1" value="0" aria-valuetext="0%">
+        </div>
+
+        <!-- Bezel Thickness to Glass Marble ("Bola de Gude") -->
+        <div class="control-block">
+          <div class="control-header">
+            <label for="bezelSlider">Espessura da Borda</label>
+            <span class="value-pill" id="bezelValue">85%</span>
+          </div>
+          <input type="range" id="bezelSlider" min="8" max="100" step="1" value="85" aria-valuetext="85%">
+          <div class="slider-scale-hints" aria-hidden="true">
+            <span>Borda fina</span>
+            <span>Lente</span>
+            <span>Bola de gude</span>
+          </div>
+        </div>
+
+        <!-- Framing Zoom -->
+        <div class="control-block">
+          <div class="control-header">
+            <label for="zoomSlider">Zoom da Foto</label>
+            <span class="value-pill" id="zoomValue">100%</span>
+          </div>
+          <input type="range" id="zoomSlider" min="100" max="300" step="1" value="100" aria-valuetext="100%">
+        </div>
+
+        <!-- Collapsible Fine-Tuning Accordion -->
+        <details class="advanced-panel">
+          <summary>Ajustes finos do vidro</summary>
+          <div class="advanced-body">
+            <div class="control-block">
+              <div class="control-header">
+                <label for="dispersionSlider">Dispersão Cromática (Prismática)</label>
+                <span class="value-pill" id="dispersionValue">65%</span>
+              </div>
+              <input type="range" id="dispersionSlider" min="0" max="100" step="1" value="65" aria-valuetext="65%">
+            </div>
+
+            <div class="control-block">
+              <div class="control-header">
+                <label for="glossSlider">Reflexo Especular &amp; Borda</label>
+                <span class="value-pill" id="glossValue">78%</span>
+              </div>
+              <input type="range" id="glossSlider" min="0" max="100" step="1" value="78" aria-valuetext="78%">
+            </div>
+
+            <div class="control-block">
+              <div class="control-header">
+                <label for="lightIntensitySlider">Intensidade da Iluminação</label>
+                <span class="value-pill" id="lightIntensityValue">100%</span>
+              </div>
+              <input type="range" id="lightIntensitySlider" min="0" max="200" step="1" value="100" aria-valuetext="100%">
+            </div>
+
+            <div class="control-block">
+              <div class="control-header">
+                <label for="glowSlider">Brilho Interno / Caústicas</label>
+                <span class="value-pill" id="glowValue">50%</span>
+              </div>
+              <input type="range" id="glowSlider" min="0" max="150" step="1" value="50" aria-valuetext="50%">
+            </div>
+
+            <div class="control-block">
+              <div class="control-header">
+                <label for="edgeGlowSlider">Brilho das Bordas</label>
+                <span class="value-pill" id="edgeGlowValue">100%</span>
+              </div>
+              <input type="range" id="edgeGlowSlider" min="0" max="200" step="1" value="100" aria-valuetext="100%">
+            </div>
+
+            <div class="control-block">
+              <div class="control-header">
+                <label for="angleSlider">Ângulo da Luz</label>
+                <span class="value-pill" id="angleValue">135°</span>
+              </div>
+              <input type="range" id="angleSlider" min="0" max="360" step="1" value="135" aria-valuetext="135 graus">
+            </div>
+          </div>
+        </details>
+
+        <!-- Utility Buttons -->
+        <div class="utility-row">
+          <button type="button" id="compareBtn" class="btn btn-secondary" disabled>Segurar: Original</button>
+          <button type="button" id="resetBtn" class="btn btn-secondary">Resetar ajustes</button>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="control-block">
+          <div class="control-header"><label for="resolutionSelect">Resolução de exportação</label></div>
+          <select id="resolutionSelect" class="btn btn-full">
+            <option value="1920">1920 × 1920 px</option>
+            <option value="2560">2560 × 2560 px</option>
+            <option value="3072">3072 × 3072 px</option>
+            <option value="4096">4096 × 4096 px</option>
+          </select>
+        </div>
+        <div class="export-stack">
+          <button type="button" id="exportPngBtn" class="btn btn-primary btn-full" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Exportar PNG transparente / selecionado
+          </button>
+          <button type="button" id="exportJpgBtn" class="btn btn-secondary btn-full" disabled>
+            Exportar JPG (Alta Qualidade)
+          </button>
+          <div class="export-status" id="exportStatus" role="status" aria-live="polite"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="app-footer">
+      <span id="visitCounter" class="visit-counter" aria-label="Visitas"></span>
+    </footer>
+  </div>
+
+  <dialog id="galleryDialog" class="gallery-dialog" aria-label="Salvar imagem na galeria">
+    <div class="gallery-dialog-inner">
+      <p><strong>Toque e segure na imagem</strong> abaixo e selecione <em>Salvar em Fotos / Galeria</em>.</p>
+      <img id="galleryPreviewImg" alt="Avatar 1920×1920 pronto para salvar na galeria">
+      <button type="button" id="closeGalleryDialog" class="btn btn-secondary btn-full">Fechar</button>
+    </div>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const PREVIEW_SIZE = 1920;
+      let exportSize = 1920;
+
+      // DOM elements
+      const canvas = document.getElementById('glCanvas');
+      const stageWrapper = document.getElementById('stageWrapper');
+      const emptyOverlay = document.getElementById('emptyOverlay');
+      const fileInput = document.getElementById('fileInput');
+      const uploadBtn = document.getElementById('uploadBtn');
+      const uploadBtnLabel = document.getElementById('uploadBtnLabel');
+      const compareBtn = document.getElementById('compareBtn');
+      const compareBadge = document.getElementById('compareBadge');
+      const resetBtn = document.getElementById('resetBtn');
+      const exportPngBtn = document.getElementById('exportPngBtn');
+      const exportJpgBtn = document.getElementById('exportJpgBtn');
+      const exportStatus = document.getElementById('exportStatus');
+      const webglError = document.getElementById('webglError');
+      const shapeSelect = document.getElementById('shapeSelect');
+      const bgModeSelect = document.getElementById('bgModeSelect');
+      const resolutionSelect = document.getElementById('resolutionSelect');
+      const cameraBtn = document.getElementById('cameraBtn');
+      const switchCameraBtn = document.getElementById('switchCameraBtn');
+      const stopCameraBtn = document.getElementById('stopCameraBtn');
+      const capturePhotoBtn = document.getElementById('capturePhotoBtn');
+      const cameraActions = document.getElementById('cameraActions');
+      const cameraStatus = document.getElementById('cameraStatus');
+      const cameraLiveIndicator = document.getElementById('cameraLiveIndicator');
+
+      const igLargeCtx = document.getElementById('igPreviewLarge').getContext('2d');
+      const igSmallCtx = document.getElementById('igPreviewSmall').getContext('2d');
+
+      const sliders = {
+        refraction: document.getElementById('refractionSlider'),
+        fisheye: document.getElementById('fisheyeSlider'),
+        zoom: document.getElementById('zoomSlider'),
+        bezel: document.getElementById('bezelSlider'),
+        dispersion: document.getElementById('dispersionSlider'),
+        gloss: document.getElementById('glossSlider'),
+        lightIntensity: document.getElementById('lightIntensitySlider'),
+        glow: document.getElementById('glowSlider'),
+        edgeGlow: document.getElementById('edgeGlowSlider'),
+        angle: document.getElementById('angleSlider')
+      };
+
+      const valueLabels = {
+        refraction: document.getElementById('refractionValue'),
+        fisheye: document.getElementById('fisheyeValue'),
+        zoom: document.getElementById('zoomValue'),
+        bezel: document.getElementById('bezelValue'),
+        dispersion: document.getElementById('dispersionValue'),
+        gloss: document.getElementById('glossValue'),
+        lightIntensity: document.getElementById('lightIntensityValue'),
+        glow: document.getElementById('glowValue'),
+        edgeGlow: document.getElementById('edgeGlowValue'),
+        angle: document.getElementById('angleValue')
+      };
+
+      // Application state
+      const state = {
+        hasImage: false,
+        imageName: 'avatar-liquid-glass',
+        imageWidth: 1,
+        imageHeight: 1,
+        panX: 0,
+        panY: 0,
+        zoom: 1.0,
+        refraction: 0.70,
+        fisheye: 0.0,
+        bezel: 0.85,
+        dispersion: 0.65,
+        gloss: 0.78,
+        lightIntensity: 1.0,
+        glow: 0.50,
+        edgeGlow: 1.0,
+        angleDeg: 135,
+        bgMode: 0, // 0=transparent, 1=dark, 2=light, 3=blurred photo
+        shape: 0,
+        compareOriginal: false
+      };
+
+      // Sync custom CSS slider variables for cross-browser fill support (Safari/WebKit fallback)
+      function syncSliderUI(input) {
+        input.style.setProperty('--attr-min', input.min || '0');
+        input.style.setProperty('--attr-max', input.max || '100');
+        input.style.setProperty('--control-value', input.value);
+      }
+
+      function syncAllSliders() {
+        Object.values(sliders).forEach(syncSliderUI);
+        valueLabels.refraction.textContent = `${sliders.refraction.value}%`;
+        sliders.refraction.setAttribute('aria-valuetext', `${sliders.refraction.value}%`);
+
+        valueLabels.fisheye.textContent = `${sliders.fisheye.value}%`;
+        sliders.fisheye.setAttribute('aria-valuetext', `${sliders.fisheye.value}%`);
+
+        valueLabels.zoom.textContent = `${sliders.zoom.value}%`;
+        sliders.zoom.setAttribute('aria-valuetext', `${sliders.zoom.value}%`);
+
+        const bezelNum = Number(sliders.bezel.value);
+        valueLabels.bezel.textContent = bezelNum >= 90 ? `${bezelNum}% • Gude` : `${bezelNum}%`;
+        sliders.bezel.setAttribute('aria-valuetext', `${bezelNum}%`);
+
+        valueLabels.dispersion.textContent = `${sliders.dispersion.value}%`;
+        sliders.dispersion.setAttribute('aria-valuetext', `${sliders.dispersion.value}%`);
+
+        valueLabels.gloss.textContent = `${sliders.gloss.value}%`;
+        sliders.gloss.setAttribute('aria-valuetext', `${sliders.gloss.value}%`);
+
+        valueLabels.lightIntensity.textContent = `${sliders.lightIntensity.value}%`;
+        sliders.lightIntensity.setAttribute('aria-valuetext', `${sliders.lightIntensity.value}%`);
+        valueLabels.glow.textContent = `${sliders.glow.value}%`;
+        sliders.glow.setAttribute('aria-valuetext', `${sliders.glow.value}%`);
+        valueLabels.edgeGlow.textContent = `${sliders.edgeGlow.value}%`;
+        sliders.edgeGlow.setAttribute('aria-valuetext', `${sliders.edgeGlow.value}%`);
+
+        valueLabels.angle.textContent = `${sliders.angle.value}°`;
+        sliders.angle.setAttribute('aria-valuetext', `${sliders.angle.value} graus`);
+      }
+
+      // WebGL Setup (WebGL2 preferred for NPOT mipmaps, graceful WebGL1 fallback)
+      const glOpts = {
+        alpha: true,
+        antialias: true,
+        premultipliedAlpha: false,
+        preserveDrawingBuffer: true
+      };
+
+      let isWebGL2 = true;
+      let gl = canvas.getContext('webgl2', glOpts);
+      if (!gl) {
+        isWebGL2 = false;
+        gl = canvas.getContext('webgl', glOpts) || canvas.getContext('experimental-webgl', glOpts);
+      }
+
+      if (!gl) {
+        webglError.classList.add('visible');
+        return;
+      }
+
+      const vertexShaderSrc = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+
+      // Physically-inspired Apple Liquid Glass Optical Shader
+      const fragmentShaderSrc = `
+        precision highp float;
+
+        varying vec2 vUv;
+
+        uniform sampler2D uTexture;
+        uniform vec2 uImageSize;
+        uniform vec2 uPan;
+        uniform float uZoom;
+        uniform float uRefraction;
+        uniform float uFisheye;
+        uniform float uBezelWidth;
+        uniform float uDispersion;
+        uniform float uGloss;
+        uniform float uLightAngle;
+        uniform float uLightIntensity;
+        uniform float uGlow;
+        uniform float uEdgeGlow;
+        uniform int uBgMode;
+        uniform float uShape;
+        uniform float uCompare;
+        uniform float uHasImage;
+
+        // Convert circular [-1, 1] plane coordinates to cover-fitted image UV
+        vec2 circleToImageUV(vec2 p) {
+          float imgAspect = uImageSize.x / max(uImageSize.y, 1.0);
+          vec2 coverScale = imgAspect > 1.0
+            ? vec2(1.0 / imgAspect, 1.0)
+            : vec2(1.0, imgAspect);
+
+          vec2 uv = 0.5 + (p * 0.5) * coverScale / uZoom - uPan;
+          return uv;
+        }
+
+        // Smooth mirror-clamp sampling so extreme rim refraction never reveals hard edge streaks
+        vec3 samplePhoto(vec2 uv) {
+          vec2 m = abs(mod(uv + 1.0, 2.0) - 1.0);
+          vec2 safeUv = clamp(mix(clamp(uv, 0.001, 0.999), m, 0.35), 0.001, 0.999);
+          return texture2D(uTexture, safeUv).rgb;
+        }
+
+        // Soft background blur for BgMode 3
+        vec3 sampleBlurredPhoto(vec2 p) {
+          vec2 baseUv = circleToImageUV(p);
+          vec3 acc = vec3(0.0);
+          float r = 0.018;
+          acc += samplePhoto(baseUv) * 0.20;
+          acc += samplePhoto(baseUv + vec2( r,  0.0)) * 0.10;
+          acc += samplePhoto(baseUv + vec2(-r,  0.0)) * 0.10;
+          acc += samplePhoto(baseUv + vec2( 0.0,  r)) * 0.10;
+          acc += samplePhoto(baseUv + vec2( 0.0, -r)) * 0.10;
+          acc += samplePhoto(baseUv + vec2( r * 0.7,  r * 0.7)) * 0.10;
+          acc += samplePhoto(baseUv + vec2(-r * 0.7,  r * 0.7)) * 0.10;
+          acc += samplePhoto(baseUv + vec2( r * 0.7, -r * 0.7)) * 0.10;
+          acc += samplePhoto(baseUv + vec2(-r * 0.7, -r * 0.7)) * 0.10;
+          return acc * 0.88;
+        }
+
+        // Optical fisheye radial projection (smooth convex center bulge + wide-angle spherical edge wrap)
+        vec2 applyFisheye(vec2 p, float R, float strength) {
+          if (strength <= 0.001) return p;
+          float r = length(p);
+          if (r <= 1e-5) return p;
+          float rn = clamp(r / R, 0.0, 1.0);
+          float alpha = strength * 1.24; // up to ~71 deg optical fisheye angle
+          float mappedRn = tan(rn * alpha) / tan(alpha);
+          return (p / r) * (mappedRn * R);
+        }
+
+        void main() {
+          vec2 p = vUv * 2.0 - 1.0;
+          float r = length(p);
+          // Shape-aware radial distance: circle, squircle, rounded square, square, capsule.
+          if (uShape > 0.5 && uShape < 1.5) {
+            r = pow(pow(abs(p.x), 4.0) + pow(abs(p.y), 4.0), 0.25);
+          } else if (uShape >= 1.5 && uShape < 2.5) {
+            r = pow(pow(abs(p.x), 8.0) + pow(abs(p.y), 8.0), 0.125);
+          } else if (uShape >= 2.5 && uShape < 3.5) {
+            r = max(abs(p.x), abs(p.y));
+          } else if (uShape >= 3.5) {
+            r = max(abs(p.x), abs(p.y) / 0.58);
+          }
+          // Full-bleed mask adapts to the selected glass silhouette.
+          float R = 0.994;
+          float aa = 0.0022;
+          float circleMask = 1.0 - smoothstep(R - aa, R + aa * 0.6, r);
+
+          // Background outside the circular lens
+          vec4 bgColor = vec4(0.0, 0.0, 0.0, 0.0);
+          if (uBgMode == 1) {
+            // Obsidian studio dark backdrop + soft glass drop shadow
+            float shadowDist = length(p - vec2(0.0, -0.032));
+            float shadow = smoothstep(R + 0.095, R - 0.03, shadowDist) * 0.62;
+            vec3 darkBg = mix(vec3(0.045, 0.052, 0.070), vec3(0.085, 0.096, 0.125), smoothstep(-1.0, 1.0, p.y));
+            bgColor = vec4(darkBg * (1.0 - shadow), 1.0);
+          } else if (uBgMode == 2) {
+            // Apple studio light backdrop + soft glass drop shadow
+            float shadowDist = length(p - vec2(0.0, -0.034));
+            float shadow = smoothstep(R + 0.10, R - 0.04, shadowDist) * 0.22;
+            vec3 lightBg = mix(vec3(0.89, 0.905, 0.935), vec3(0.965, 0.972, 0.985), smoothstep(-1.0, 1.0, p.y));
+            bgColor = vec4(lightBg * (1.0 - shadow), 1.0);
+          } else if (uBgMode == 3) {
+            float shadowDist = length(p - vec2(0.0, -0.02));
+            float shadow = smoothstep(R + 0.06, R - 0.02, shadowDist) * 0.35;
+            vec3 blurBg = sampleBlurredPhoto(p);
+            bgColor = vec4(blurBg * (1.0 - shadow), 1.0);
+          }
+
+          // Original comparison mode (uniform-only branch — safe for mobile GPU mipmap derivatives)
+          if (uCompare > 0.5 || (uRefraction <= 0.001 && uGloss <= 0.001 && uFisheye <= 0.001)) {
+            vec3 orig = samplePhoto(circleToImageUV(p));
+            vec3 outRgb = mix(bgColor.rgb, orig, circleMask);
+            float outAlpha = max(bgColor.a, circleMask);
+            gl_FragColor = vec4(outRgb, outAlpha);
+            return;
+          }
+
+          // Normalized radial coordinates inside the lens
+          float rn = clamp(r / R, 0.0, 1.0);
+          vec2 dir = r > 1e-5 ? p / r : vec2(0.0, 1.0);
+
+          // Bezel width from thin Apple Liquid Glass edge (0.08) up to full 3D glass marble ("bola de gude", 1.0)
+          float bw = clamp(uBezelWidth, 0.07, 1.0);
+          float marbleFactor = smoothstep(0.42, 1.0, bw);
+          float edgeStart = 1.0 - bw;
+          float t = clamp((rn - edgeStart) / max(bw, 0.001), 0.0, 1.0);
+
+          // Smooth morph from Apple superellipse bevel (powerN=3.1) to true 3D glass sphere (powerN=2.0)
+          float powerN = mix(3.1, 2.0, marbleFactor);
+          float uPow = pow(max(t, 1e-4), powerN);
+          float hBevel = sqrt(max(0.0, 1.0 - uPow));
+          float slopeBevel = (0.5 * powerN * pow(max(t, 1e-4), powerN - 1.0)) / max(hBevel, 0.13);
+
+          // True exact 3D hemisphere normal for full marble lighting
+          float sphereZ = sqrt(max(0.008, 1.0 - rn * rn));
+          vec3 Nsphere = normalize(vec3(dir * rn, sphereZ));
+
+          // Whisper-subtle dome curvature in bevel mode; blends cleanly into true spherical normal in marble mode
+          float slopeDome = rn * 0.055 * uRefraction;
+          float refrFactor = uRefraction;
+          float totalSlope = slopeBevel * (0.30 + 0.98 * refrFactor) + slopeDome;
+          vec3 Nbevel = normalize(vec3(dir * totalSlope, 1.0));
+
+          // Use beveled normal for refraction, and blend smoothly toward true 3D glass sphere normal as marble increases
+          vec3 N = normalize(mix(Nbevel, Nsphere, marbleFactor * 0.65));
+          vec3 Nlight = normalize(mix(Nbevel, Nsphere, marbleFactor * 0.92));
+
+          // Apply optical fisheye distortion before Snell refraction so both lenses stack naturally
+          vec2 baseP = applyFisheye(p, R, uFisheye);
+
+          // Snell's Law Refraction with 6-band energy-conserving spectral dispersion
+          vec3 Vray = vec3(0.0, 0.0, -1.0);
+          float baseIOR = 1.0 + 0.62 * refrFactor;
+          float dispSpread = 0.145 * uDispersion * (0.35 + 0.65 * refrFactor);
+          // Scale thickness gracefully across thin bevel up to full glass marble without breaking center readability
+          float bevelThicknessScale = mix(0.78 + 0.52 * min(bw / 0.18, 1.6), 1.38, marbleFactor);
+          float thickness = (0.040 + 0.165 * refrFactor) * bevelThicknessScale;
+
+          // Subtle tangential micro-softness blended across the 6 spectral samples (zero extra taps, zero branches)
+          vec2 tangentDir = vec2(-dir.y, dir.x);
+          float bevelSoft = smoothstep(0.50, 0.99, t) * 0.0022 * refrFactor * (1.0 - 0.35 * marbleFactor);
+
+          vec3 refrColor = vec3(0.0);
+          float dispMask = mix(smoothstep(0.04, 0.42, t), smoothstep(0.20, 0.92, rn), marbleFactor);
+          float effectiveDisp = dispSpread * max(dispMask, uFisheye * smoothstep(0.35, 0.98, rn) * 0.55);
+
+          // Single-pass branchless 6-band spectral sampling (uniform-only branch prevents concentric 1px derivative rings on iOS/mobile GPUs)
+          if (uDispersion > 0.001) {
+            // 6 spectral bands summing to exact (1.0, 1.0, 1.0)
+            vec3 weights[6];
+            weights[0] = vec3(0.42, 0.00, 0.00);
+            weights[1] = vec3(0.36, 0.16, 0.00);
+            weights[2] = vec3(0.22, 0.34, 0.00);
+            weights[3] = vec3(0.00, 0.34, 0.18);
+            weights[4] = vec3(0.00, 0.16, 0.38);
+            weights[5] = vec3(0.00, 0.00, 0.44);
+
+            for (int i = 0; i < 6; i++) {
+              float bandK = -1.0 + 0.4 * float(i); // -1.0 (Red) to +1.0 (Blue)
+              float ior = max(1.01, baseIOR + bandK * effectiveDisp);
+              vec3 Rvec = refract(Vray, N, 1.0 / ior);
+              vec2 disp = (Rvec.xy / max(-Rvec.z, 0.28)) * thickness;
+              float lipBoost = 1.0 + 0.48 * pow(t, 4.0) * refrFactor;
+              vec2 fisheyeCA = baseP * (1.0 + bandK * uFisheye * uDispersion * 0.022 * rn * rn);
+              vec2 sampleP = fisheyeCA + disp * lipBoost + tangentDir * (bandK * bevelSoft);
+              refrColor += samplePhoto(circleToImageUV(sampleP)) * weights[i];
+            }
+          } else {
+            vec3 Rvec = refract(Vray, N, 1.0 / max(baseIOR, 1.001));
+            vec2 disp = (Rvec.xy / max(-Rvec.z, 0.28)) * thickness;
+            vec2 sampleP = baseP + disp;
+            refrColor = samplePhoto(circleToImageUV(sampleP));
+          }
+
+          // Crystal depth contour & caustic vibrancy (clear optical glass + 3D marble depth)
+          vec2 lightDir2D = vec2(cos(uLightAngle), sin(uLightAngle));
+          float dirAlign = dot(dir, lightDir2D);
+
+          float NdotV = clamp(Nlight.z, 0.0, 1.0);
+          float fresnel = pow(1.0 - NdotV, mix(4.2, 3.0, marbleFactor));
+
+          // Inner glass contour in bevel mode + spherical edge volume shading in marble mode
+          float grooveMask = smoothstep(0.18, 0.62, t) * (1.0 - smoothstep(0.76, 0.97, t));
+          float marbleEdgeDepth = smoothstep(0.52, 0.98, rn) * (0.24 - 0.10 * dirAlign) * marbleFactor;
+          float depthShade = 1.0 - grooveMask * (0.16 - 0.08 * dirAlign) * refrFactor * (1.0 - 0.55 * marbleFactor) - marbleEdgeDepth;
+
+          // Internal focused caustic glow on the side opposite the primary light (signature solid glass marble effect!)
+          vec2 causticCenter = -lightDir2D * 0.50;
+          float causticSpot = exp(-dot(p - causticCenter, p - causticCenter) * 4.2) * smoothstep(0.15, 0.85, rn) * marbleFactor;
+          float causticLift = smoothstep(0.60, 0.95, t) * (0.08 + 0.14 * max(dirAlign, 0.0)) * refrFactor * uGlow;
+          vec3 glassColor = refrColor * max(depthShade, 0.55) + refrColor * (causticLift + causticSpot * 0.34 * uGlow);
+
+          // Precision Apple Liquid Glass Specular Lighting -> Full 3D Glass Marble ("Bola de Gude") Highlights
+          float glossScale = uGloss * uLightIntensity * (0.28 + 0.72 * smoothstep(0.0, 0.25, refrFactor + marbleFactor * 0.35 + 0.08));
+          vec3 Vview = vec3(0.0, 0.0, 1.0);
+
+          // Primary studio light angled so spherical specular frames the upper dome curve without covering the face
+          vec3 L1 = normalize(vec3(lightDir2D * mix(0.78, 0.94, marbleFactor), mix(0.63, 0.34, marbleFactor)));
+          vec3 H1 = normalize(L1 + Vview);
+          float ndh1 = max(dot(Nlight, H1), 0.0);
+
+          float bevelGate1 = mix(smoothstep(0.15, 0.55, t), smoothstep(0.38, 0.72, rn), marbleFactor);
+          float spec1Tight = pow(ndh1, mix(220.0, 95.0, marbleFactor)) * mix(1.35, 0.55, marbleFactor) * bevelGate1;
+          float spec1Ribbon = pow(ndh1, mix(48.0, 20.0, marbleFactor)) * mix(smoothstep(0.32, 0.90, t) * 0.26, smoothstep(0.30, 0.85, rn) * 0.24, marbleFactor);
+
+          // Authentic curved glass marble ("bola de gude") crescent reflection hugging the upper sphere contour
+          float arcRadial = exp(-pow((rn - 0.77) / 0.095, 2.0));
+          float arcAngle = smoothstep(0.56, 0.97, dirAlign);
+          float marbleCrescent = arcRadial * pow(arcAngle, 1.35) * 0.48 * marbleFactor;
+
+          // Razor-crisp glossy inner ribbon inside the upper marble crescent
+          float sharpArcRadial = exp(-pow((rn - 0.815) / 0.036, 2.0));
+          float sharpArcAngle = smoothstep(0.74, 0.99, dirAlign);
+          float marbleSharpArc = sharpArcRadial * pow(sharpArcAngle, 1.2) * 0.46 * marbleFactor;
+
+          // Subtle translucent curved glass-dome sheen across the upper hemisphere
+          float domeCurve = smoothstep(0.18, 0.92, dot(p, lightDir2D) + 0.25 * (1.0 - rn * rn))
+            * smoothstep(0.28, 0.88, rn) * (1.0 - smoothstep(0.88, 0.99, rn))
+            * 0.16 * marbleFactor;
+
+          // Secondary opposing internal-bounce caustic arc (luminous lower-right belly of a glass marble)
+          vec3 L2 = normalize(vec3(-lightDir2D * mix(0.82, 0.92, marbleFactor), mix(0.57, 0.39, marbleFactor)));
+          vec3 H2 = normalize(L2 + Vview);
+          float ndh2 = max(dot(Nlight, H2), 0.0);
+          float bevelGate2 = mix(smoothstep(0.25, 0.68, t), smoothstep(0.45, 0.92, rn), marbleFactor);
+          float spec2Tight = pow(ndh2, mix(140.0, 56.0, marbleFactor)) * mix(0.78, 0.46, marbleFactor) * bevelGate2;
+          float spec2Ribbon = pow(ndh2, mix(34.0, 14.0, marbleFactor)) * mix(smoothstep(0.45, 0.94, t) * 0.18, smoothstep(0.40, 0.95, rn) * 0.26, marbleFactor);
+
+          // Lower-right curved internal marble bounce crescent
+          float bounceCrescent = smoothstep(0.62, 0.91, rn) * (1.0 - smoothstep(0.93, 1.0, rn))
+            * pow(max(-dirAlign, 0.0), 2.1) * 0.52 * marbleFactor;
+
+          // Razor-thin luminous outer bevel rim
+          float poleFocus = pow(abs(dirAlign), mix(2.1, 1.45, marbleFactor));
+          float outerEdge = smoothstep(0.87, 0.962, rn) * (1.0 - smoothstep(0.976, 1.002, rn));
+          float innerSharpGlint = smoothstep(0.74, 0.84, t) * (1.0 - smoothstep(0.85, 0.93, t)) * (1.0 - 0.7 * marbleFactor);
+
+          float hairline = outerEdge * (0.18 + 0.92 * poleFocus);
+          float subtleAmbientRim = fresnel * smoothstep(mix(0.55, 0.35, marbleFactor), 0.99, rn) * (mix(0.09, 0.24, marbleFactor) + 0.16 * poleFocus);
+
+          // Delicate prismatic tint on rim highlights
+          vec3 tintPrimary = mix(vec3(1.0), vec3(0.92, 0.97, 1.0), uDispersion * 0.75);
+          vec3 tintBounce = mix(vec3(1.0), vec3(1.0, 0.94, 0.88), uDispersion * 0.72);
+
+          vec3 rimPrismTint = vec3(
+            0.96 + 0.16 * sin(dirAlign * 3.14159 + 0.4),
+            0.98 + 0.09 * sin(dirAlign * 3.14159 + 2.3),
+            1.02 + 0.18 * sin(dirAlign * 3.14159 + 4.2)
+          );
+          vec3 finalRimTint = mix(vec3(1.0), rimPrismTint, uDispersion * 0.72);
+
+          // Subtle top-left crystal surface sheen
+          float domeSheen = smoothstep(0.05, 0.98, dot(p, lightDir2D))
+            * (1.0 - smoothstep(0.25, 0.92, rn))
+            * mix(0.032, 0.085, marbleFactor);
+
+          vec3 specularTotal =
+            (spec1Tight + spec1Ribbon + marbleCrescent + marbleSharpArc + domeCurve) * tintPrimary +
+            (spec2Tight + spec2Ribbon + bounceCrescent) * tintBounce +
+            (hairline * 0.85 + innerSharpGlint * 0.16 * poleFocus) * finalRimTint +
+            subtleAmbientRim * vec3(0.92, 0.96, 1.0) +
+            domeSheen * vec3(0.95, 0.98, 1.0);
+
+          // Screen-style highlight blend preserving dark contrast without milky clipping
+          vec3 specContribution = specularTotal * glossScale;
+          glassColor = 1.0 - (1.0 - clamp(glassColor, 0.0, 1.0)) * (1.0 - clamp(specContribution, 0.0, 0.96));
+
+          // Crisp 1-2px outer crystal edge catchlight for clean separation on Instagram dark & light themes
+          float crispBorder = smoothstep(R - 0.0085, R - 0.0022, r) * (1.0 - smoothstep(R - 0.001, R + aa, r));
+          glassColor = mix(glassColor, vec3(0.95, 0.98, 1.0), crispBorder * (0.24 + 0.46 * poleFocus) * glossScale * uEdgeGlow);
+
+          // Composite over background (straight alpha for clean PNG transparency)
+          if (uBgMode == 0) {
+            gl_FragColor = vec4(clamp(glassColor, 0.0, 1.0), circleMask);
+          } else {
+            vec3 comp = mix(bgColor.rgb, clamp(glassColor, 0.0, 1.0), circleMask);
+            gl_FragColor = vec4(comp, 1.0);
+          }
+        }
+      `;
+
+      function compileShader(type, source) {
+        const shader = gl.createShader(type);
+        gl.shaderSource(shader, source);
+        gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+          console.error('Shader error:', gl.getShaderInfoLog(shader));
+          gl.deleteShader(shader);
+          return null;
+        }
+        return shader;
+      }
+
+      const vs = compileShader(gl.VERTEX_SHADER, vertexShaderSrc);
+      const fs = compileShader(gl.FRAGMENT_SHADER, fragmentShaderSrc);
+      const program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+        console.error('Program link error:', gl.getProgramInfoLog(program));
+        webglError.classList.add('visible');
+        return;
+      }
+
+      gl.useProgram(program);
+
+      // Fullscreen quad
+      const posBuffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, posBuffer);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+        -1, -1,  1, -1,  -1, 1,
+        -1,  1,  1, -1,   1, 1
+      ]), gl.STATIC_DRAW);
+
+      const aPosLoc = gl.getAttribLocation(program, 'aPos');
+      gl.enableVertexAttribArray(aPosLoc);
+      gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 0, 0);
+
+      // Uniform locations
+      const uniforms = {
+        uTexture: gl.getUniformLocation(program, 'uTexture'),
+        uImageSize: gl.getUniformLocation(program, 'uImageSize'),
+        uPan: gl.getUniformLocation(program, 'uPan'),
+        uZoom: gl.getUniformLocation(program, 'uZoom'),
+        uRefraction: gl.getUniformLocation(program, 'uRefraction'),
+        uFisheye: gl.getUniformLocation(program, 'uFisheye'),
+        uBezelWidth: gl.getUniformLocation(program, 'uBezelWidth'),
+        uDispersion: gl.getUniformLocation(program, 'uDispersion'),
+        uGloss: gl.getUniformLocation(program, 'uGloss'),
+        uLightAngle: gl.getUniformLocation(program, 'uLightAngle'),
+        uLightIntensity: gl.getUniformLocation(program, 'uLightIntensity'),
+        uGlow: gl.getUniformLocation(program, 'uGlow'),
+        uEdgeGlow: gl.getUniformLocation(program, 'uEdgeGlow'),
+        uBgMode: gl.getUniformLocation(program, 'uBgMode'),
+        uShape: gl.getUniformLocation(program, 'uShape'),
+        uCompare: gl.getUniformLocation(program, 'uCompare'),
+        uHasImage: gl.getUniformLocation(program, 'uHasImage')
+      };
+
+      const texture = gl.createTexture();
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.uniform1i(uniforms.uTexture, 0);
+
+      // Generate a sleek light Apple-inspired placeholder texture before the user uploads a photo
+      function createPlaceholderTexture() {
+        const c = document.createElement('canvas');
+        c.width = 1024;
+        c.height = 1024;
+        const ctx = c.getContext('2d');
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 1024, 1024);
+        bgGrad.addColorStop(0, '#eef1f6');
+        bgGrad.addColorStop(0.5, '#f8f9fc');
+        bgGrad.addColorStop(1, '#e1e6ef');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 1024, 1024);
+
+        // Signature horizontal Apple-like blue liquid bar so refraction is instantly legible
+        const barGrad = ctx.createLinearGradient(0, 410, 740, 614);
+        barGrad.addColorStop(0, '#0055ff');
+        barGrad.addColorStop(0.6, '#0088ff');
+        barGrad.addColorStop(1, '#24b0ff');
+        ctx.fillStyle = barGrad;
+        ctx.beginPath();
+        ctx.roundRect(-60, 408, 720, 208, 104);
+        ctx.fill();
+
+        uploadSourceToTexture(c, 1024, 1024);
+      }
+
+      function uploadSourceToTexture(source, width, height, useMipmaps = true) {
+        const maxTex = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
+        let texSource = source;
+        let w = width;
+        let h = height;
+
+        // Safely downscale only if larger than GPU max texture size
+        if (w > maxTex || h > maxTex) {
+          const ratio = Math.min(maxTex / w, maxTex / h);
+          w = Math.round(w * ratio);
+          h = Math.round(h * ratio);
+          const off = document.createElement('canvas');
+          off.width = w;
+          off.height = h;
+          const octx = off.getContext('2d');
+          octx.imageSmoothingEnabled = true;
+          octx.imageSmoothingQuality = 'high';
+          octx.drawImage(source, 0, 0, w, h);
+          texSource = off;
+        }
+
+        state.imageWidth = w;
+        state.imageHeight = h;
+
+        gl.bindTexture(gl.TEXTURE_2D, texture);
+        gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, texSource);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+
+        if (isWebGL2 && useMipmaps) {
+          gl.generateMipmap(gl.TEXTURE_2D);
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        } else {
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        }
+      }
+
+      function clampPan() {
+        const imgAspect = state.imageWidth / Math.max(state.imageHeight, 1);
+        const coverScaleX = imgAspect > 1 ? 1 / imgAspect : 1;
+        const coverScaleY = imgAspect > 1 ? 1 : imgAspect;
+        const maxPanX = Math.max(0, 0.5 - (0.5 * coverScaleX) / state.zoom);
+        const maxPanY = Math.max(0, 0.5 - (0.5 * coverScaleY) / state.zoom);
+        state.panX = Math.max(-maxPanX, Math.min(maxPanX, state.panX));
+        state.panY = Math.max(-maxPanY, Math.min(maxPanY, state.panY));
+      }
+
+      let cameraStream = null;
+      let cameraVideo = null;
+      let cameraFrameRaf = 0;
+      let cameraFacingMode = 'environment';
+      let lastCameraFrameAt = 0;
+      let cameraCanvas = null;
+      let cameraCanvasCtx = null;
+
+      let rafPending = false;
+      function scheduleRender() {
+        if (rafPending) return;
+        rafPending = true;
+        requestAnimationFrame(() => {
+          rafPending = false;
+          render();
+        });
+      }
+
+      function render(overrideBgMode = null) {
+        clampPan();
+        const bgMode = overrideBgMode !== null ? overrideBgMode : state.bgMode;
+
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.clearColor(0, 0, 0, 0);
+        gl.clear(gl.COLOR_BUFFER_BIT);
+
+        gl.uniform2f(uniforms.uImageSize, state.imageWidth, state.imageHeight);
+        gl.uniform2f(uniforms.uPan, state.panX, state.panY);
+        gl.uniform1f(uniforms.uZoom, state.zoom);
+        gl.uniform1f(uniforms.uRefraction, state.refraction);
+        gl.uniform1f(uniforms.uFisheye, state.fisheye);
+        gl.uniform1f(uniforms.uBezelWidth, state.bezel);
+        gl.uniform1f(uniforms.uDispersion, state.dispersion);
+        gl.uniform1f(uniforms.uGloss, state.gloss);
+        gl.uniform1f(uniforms.uLightAngle, (state.angleDeg * Math.PI) / 180);
+        gl.uniform1f(uniforms.uLightIntensity, state.lightIntensity);
+        gl.uniform1f(uniforms.uGlow, state.glow);
+        gl.uniform1f(uniforms.uEdgeGlow, state.edgeGlow);
+        gl.uniform1i(uniforms.uBgMode, bgMode);
+        gl.uniform1f(uniforms.uShape, state.shape);
+        gl.uniform1f(uniforms.uCompare, state.compareOriginal ? 1.0 : 0.0);
+        gl.uniform1f(uniforms.uHasImage, state.hasImage ? 1.0 : 0.0);
+
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+        // Sync Instagram miniature previews
+        if (overrideBgMode === null) {
+          igLargeCtx.clearRect(0, 0, 120, 120);
+          igLargeCtx.drawImage(canvas, 0, 0, 120, 120);
+          igSmallCtx.clearRect(0, 0, 72, 72);
+          igSmallCtx.drawImage(canvas, 0, 0, 72, 72);
+        }
+      }
+
+      function getDefaultPortraitPanY() {
+        // For tall portraits, frame slightly higher so the head/hair sits cleanly inside the crystal center
+        if (state.imageHeight > state.imageWidth * 1.15) {
+          const coverScaleY = state.imageWidth / Math.max(state.imageHeight, 1);
+          const maxPanY = Math.max(0, 0.5 - 0.5 * coverScaleY);
+          return -Math.min(maxPanY, 0.085);
+        }
+        return 0;
+      }
+
+      // Load user image file
+      function handleFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        stopCamera(false);
+        exportStatus.textContent = '';
+
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(objectUrl);
+          uploadSourceToTexture(img, img.naturalWidth, img.naturalHeight);
+          state.hasImage = true;
+          state.imageName = file.name.replace(/\.[^.]+$/, '') || 'avatar';
+          state.panX = 0;
+          state.zoom = 1.0;
+          state.panY = getDefaultPortraitPanY();
+          sliders.zoom.value = '100';
+          syncAllSliders();
+
+          emptyOverlay.classList.add('hidden');
+          stageWrapper.classList.add('has-image');
+          uploadBtnLabel.textContent = 'Trocar foto';
+          compareBtn.disabled = false;
+          exportPngBtn.disabled = false;
+          exportJpgBtn.disabled = false;
+
+          render();
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(objectUrl);
+          exportStatus.textContent = 'Não foi possível ler esta imagem.';
+        };
+        img.src = objectUrl;
+      }
+
+      // Live camera is rendered as the WebGL texture itself, inside the Liquid Glass preview.
+      function stopCamera(showMessage = true) {
+        if (cameraFrameRaf) cancelAnimationFrame(cameraFrameRaf);
+        cameraFrameRaf = 0;
+        if (cameraStream) cameraStream.getTracks().forEach(track => track.stop());
+        cameraStream = null;
+        if (cameraVideo) {
+          cameraVideo.pause();
+          cameraVideo.srcObject = null;
+        }
+        cameraBtn.setAttribute('aria-pressed', 'false');
+        cameraBtn.textContent = 'Ativar câmera';
+        cameraActions.hidden = true;
+        cameraLiveIndicator.classList.remove('visible');
+        if (showMessage) cameraStatus.textContent = 'Câmera desligada.';
+      }
+
+      async function startCamera(facingMode = cameraFacingMode) {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          cameraStatus.textContent = 'Este navegador não oferece acesso à câmera. Abra pelo HTTPS em um navegador atualizado.';
+          return;
+        }
+        stopCamera(false);
+        cameraStatus.textContent = 'Solicitando permissão para usar a câmera…';
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: { ideal: facingMode }, width: { ideal: 1920 }, height: { ideal: 1920 } }
+          });
+          cameraStream = stream;
+          cameraFacingMode = facingMode;
+          cameraVideo = document.createElement('video');
+          cameraVideo.autoplay = true;
+          cameraVideo.muted = true;
+          cameraVideo.playsInline = true;
+          cameraVideo.setAttribute('playsinline', '');
+          cameraVideo.srcObject = stream;
+          await cameraVideo.play();
+          await new Promise(resolve => {
+            if (cameraVideo.readyState >= 2) resolve();
+            else cameraVideo.onloadedmetadata = () => resolve();
+          });
+
+          const maxSize = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE) || 2048, 2048);
+          const scale = Math.min(1, maxSize / Math.max(cameraVideo.videoWidth, cameraVideo.videoHeight));
+          const cw = Math.max(1, Math.round(cameraVideo.videoWidth * scale));
+          const ch = Math.max(1, Math.round(cameraVideo.videoHeight * scale));
+          cameraCanvas = document.createElement('canvas');
+          cameraCanvas.width = cw;
+          cameraCanvas.height = ch;
+          cameraCanvasCtx = cameraCanvas.getContext('2d', { alpha: false });
+          state.hasImage = true;
+          state.imageName = 'liquid-glass-booth-camera';
+          state.panX = 0;
+          state.panY = 0;
+          state.zoom = 1;
+          sliders.zoom.value = '100';
+          syncAllSliders();
+          emptyOverlay.classList.add('hidden');
+          stageWrapper.classList.add('has-image');
+          uploadBtnLabel.textContent = 'Escolher foto';
+          compareBtn.disabled = false;
+          exportPngBtn.disabled = false;
+          exportJpgBtn.disabled = false;
+          cameraBtn.setAttribute('aria-pressed', 'true');
+          cameraBtn.textContent = 'Câmera ativa';
+          cameraActions.hidden = false;
+          cameraLiveIndicator.classList.add('visible');
+          cameraStatus.textContent = `Câmera ${facingMode === 'environment' ? 'traseira' : 'frontal'} ativa no visor Liquid Glass.`;
+          updateCameraFrame();
+        } catch (err) {
+          stopCamera(false);
+          const msg = err && err.name === 'NotAllowedError'
+            ? 'Permissão negada. Autorize a câmera nas configurações do navegador e tente novamente.'
+            : err && err.name === 'NotFoundError'
+              ? 'Não encontrei uma câmera disponível neste dispositivo.'
+              : 'Não foi possível iniciar a câmera. Confira a permissão e tente novamente.';
+          cameraStatus.textContent = msg;
+        }
+      }
+
+      function updateCameraFrame(timestamp = 0) {
+        if (!cameraStream || !cameraVideo || cameraVideo.readyState < 2 || !cameraCanvasCtx) return;
+        if (timestamp - lastCameraFrameAt < 33) {
+          cameraFrameRaf = requestAnimationFrame(updateCameraFrame);
+          return;
+        }
+        lastCameraFrameAt = timestamp;
+        cameraCanvasCtx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+        uploadSourceToTexture(cameraCanvas, cameraCanvas.width, cameraCanvas.height, false);
+        render();
+        cameraFrameRaf = requestAnimationFrame(updateCameraFrame);
+      }
+
+      cameraBtn.addEventListener('click', () => {
+        if (cameraStream) stopCamera();
+        else startCamera(cameraFacingMode);
+      });
+      switchCameraBtn.addEventListener('click', () => {
+        if (!cameraStream) return;
+        startCamera(cameraFacingMode === 'environment' ? 'user' : 'environment');
+      });
+      capturePhotoBtn.addEventListener('click', () => {
+        if (!cameraStream || !cameraCanvas) return;
+        cameraCanvasCtx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+        uploadSourceToTexture(cameraCanvas, cameraCanvas.width, cameraCanvas.height, true);
+        state.imageName = 'liquid-glass-booth-camera';
+        stopCamera(false);
+        cameraStatus.textContent = 'Foto capturada! Agora você pode ajustar e exportar a imagem.';
+        render();
+      });
+      stopCameraBtn.addEventListener('click', () => stopCamera());
+      window.addEventListener('pagehide', () => stopCamera(false));
+      document.addEventListener('visibilitychange', () => { if (document.hidden && cameraStream) stopCamera(false); });
+
+      // Upload interactions
+      uploadBtn.addEventListener('click', () => fileInput.click());
+      emptyOverlay.addEventListener('click', () => fileInput.click());
+      emptyOverlay.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+
+      fileInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) {
+          handleFile(e.target.files[0]);
+          fileInput.value = '';
+        }
+      });
+
+      // Drag & Drop image upload anywhere on stage
+      ['dragenter', 'dragover'].forEach((evt) => {
+        stageWrapper.addEventListener(evt, (e) => {
+          e.preventDefault();
+          stageWrapper.classList.add('is-dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        stageWrapper.addEventListener(evt, (e) => {
+          e.preventDefault();
+          stageWrapper.classList.remove('is-dragover');
+        });
+      });
+
+      stageWrapper.addEventListener('drop', (e) => {
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleFile(file);
+      });
+
+      // Drag to Pan + Two-Finger Pinch to Zoom & Wheel to Zoom on Stage
+      const activePointers = new Map();
+      let lastX = 0;
+      let lastY = 0;
+      let pinchStartDist = 0;
+      let pinchStartZoom = 1;
+
+      function getPointerDistance() {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) return 0;
+        return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      }
+
+      stageWrapper.addEventListener('pointerdown', (e) => {
+        if (!state.hasImage) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        stageWrapper.setPointerCapture(e.pointerId);
+
+        if (activePointers.size === 1) {
+          lastX = e.clientX;
+          lastY = e.clientY;
+          stageWrapper.classList.add('is-panning');
+        } else if (activePointers.size === 2) {
+          pinchStartDist = getPointerDistance();
+          pinchStartZoom = state.zoom;
+        }
+      });
+
+      stageWrapper.addEventListener('pointermove', (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size === 2 && pinchStartDist > 0) {
+          const dist = getPointerDistance();
+          const nextZoom = Math.max(100, Math.min(300, Math.round(pinchStartZoom * (dist / pinchStartDist) * 100)));
+          sliders.zoom.value = String(nextZoom);
+          state.zoom = nextZoom / 100;
+          syncAllSliders();
+          scheduleRender();
+          return;
+        }
+
+        if (activePointers.size === 1) {
+          const rect = canvas.getBoundingClientRect();
+          const dx = (e.clientX - lastX) / rect.width;
+          const dy = (e.clientY - lastY) / rect.height;
+          lastX = e.clientX;
+          lastY = e.clientY;
+
+          const imgAspect = state.imageWidth / Math.max(state.imageHeight, 1);
+          const coverScaleX = imgAspect > 1 ? 1 / imgAspect : 1;
+          const coverScaleY = imgAspect > 1 ? 1 : imgAspect;
+
+          state.panX += (dx * coverScaleX) / state.zoom;
+          state.panY -= (dy * coverScaleY) / state.zoom;
+          scheduleRender();
+        }
+      });
+
+      function endDrag(e) {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.delete(e.pointerId);
+        if (stageWrapper.hasPointerCapture(e.pointerId)) {
+          stageWrapper.releasePointerCapture(e.pointerId);
+        }
+        if (activePointers.size === 1) {
+          const remaining = Array.from(activePointers.values())[0];
+          lastX = remaining.x;
+          lastY = remaining.y;
+          pinchStartDist = 0;
+        } else if (activePointers.size === 0) {
+          pinchStartDist = 0;
+          stageWrapper.classList.remove('is-panning');
+        }
+      }
+
+      stageWrapper.addEventListener('pointerup', endDrag);
+      stageWrapper.addEventListener('pointercancel', endDrag);
+
+      stageWrapper.addEventListener('wheel', (e) => {
+        if (!state.hasImage) return;
+        e.preventDefault();
+        const nextZoom = Math.max(100, Math.min(300, Math.round(state.zoom * 100 - e.deltaY * 0.12)));
+        sliders.zoom.value = String(nextZoom);
+        state.zoom = nextZoom / 100;
+        syncAllSliders();
+        scheduleRender();
+      }, { passive: false });
+
+      // Shape and export background controls
+      const shapeClasses = ['shape-circle', 'shape-squircle', 'shape-rounded', 'shape-square', 'shape-capsule'];
+      function syncShapeClass() {
+        stageWrapper.classList.remove(...shapeClasses);
+        stageWrapper.classList.add(shapeClasses[state.shape] || shapeClasses[0]);
+      }
+      shapeSelect.addEventListener('change', () => {
+        state.shape = Number(shapeSelect.value);
+        syncShapeClass();
+        scheduleRender();
+      });
+      bgModeSelect.addEventListener('change', () => {
+        state.bgMode = Number(bgModeSelect.value);
+        scheduleRender();
+      });
+      resolutionSelect.addEventListener('change', () => {
+        exportSize = Number(resolutionSelect.value) || 1920;
+      });
+
+      // Slider bindings
+      sliders.refraction.addEventListener('input', () => {
+        state.refraction = Number(sliders.refraction.value) / 100;
+        syncAllSliders();
+        scheduleRender();
+      });
+
+      sliders.fisheye.addEventListener('input', () => {
+        state.fisheye = Number(sliders.fisheye.value) / 100;
+        syncAllSliders();
+        scheduleRender();
+      });
+
+      sliders.zoom.addEventListener('input', () => {
+        state.zoom = Number(sliders.zoom.value) / 100;
+        syncAllSliders();
+        scheduleRender();
+      });
+
+      sliders.bezel.addEventListener('input', () => {
+        state.bezel = Number(sliders.bezel.value) / 100;
+        syncAllSliders();
+        scheduleRender();
+      });
+
+      sliders.dispersion.addEventListener('input', () => {
+        state.dispersion = Number(sliders.dispersion.value) / 100;
+        syncAllSliders();
+        scheduleRender();
+      });
+
+      sliders.gloss.addEventListener('input', () => {
+        state.gloss = Number(sliders.gloss.value) / 100;
+        syncAllSliders();
+        scheduleRender();
+      });
+
+      sliders.lightIntensity.addEventListener('input', () => {
+        state.lightIntensity = Number(sliders.lightIntensity.value) / 100;
+        syncAllSliders();
+        scheduleRender();
+      });
+
+      sliders.glow.addEventListener('input', () => {
+        state.glow = Number(sliders.glow.value) / 100;
+        syncAllSliders();
+        scheduleRender();
+      });
+
+      sliders.edgeGlow.addEventListener('input', () => {
+        state.edgeGlow = Number(sliders.edgeGlow.value) / 100;
+        syncAllSliders();
+        scheduleRender();
+      });
+
+      sliders.angle.addEventListener('input', () => {
+        state.angleDeg = Number(sliders.angle.value);
+        syncAllSliders();
+        scheduleRender();
+      });
+
+
+      // Press & hold Compare Original
+      function setCompare(active) {
+        if (!state.hasImage) return;
+        state.compareOriginal = active;
+        compareBadge.classList.toggle('visible', active);
+        scheduleRender();
+      }
+
+      compareBtn.addEventListener('pointerdown', () => setCompare(true));
+      compareBtn.addEventListener('pointerup', () => setCompare(false));
+      compareBtn.addEventListener('pointerleave', () => setCompare(false));
+      compareBtn.addEventListener('keydown', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') setCompare(true);
+      });
+      compareBtn.addEventListener('keyup', (e) => {
+        if (e.key === ' ' || e.key === 'Enter') setCompare(false);
+      });
+
+      // Reset controls
+      resetBtn.addEventListener('click', () => {
+        stopCamera(false);
+        state.panX = 0;
+        state.zoom = 1.0;
+        state.panY = getDefaultPortraitPanY();
+        state.refraction = 0.70;
+        state.fisheye = 0.0;
+        state.bezel = 0.85;
+        state.dispersion = 0.65;
+        state.gloss = 0.78;
+        state.lightIntensity = 1.0;
+        state.glow = 0.50;
+        state.edgeGlow = 1.0;
+        state.angleDeg = 135;
+        state.bgMode = 0;
+        state.shape = 0;
+        shapeSelect.value = '0';
+        bgModeSelect.value = '0';
+        syncShapeClass();
+
+        sliders.refraction.value = '70';
+        sliders.fisheye.value = '0';
+        sliders.zoom.value = '100';
+        sliders.bezel.value = '85';
+        sliders.dispersion.value = '65';
+        sliders.gloss.value = '78';
+        sliders.lightIntensity.value = '100';
+        sliders.glow.value = '50';
+        sliders.edgeGlow.value = '100';
+        sliders.angle.value = '135';
+
+        syncAllSliders();
+        scheduleRender();
+        exportStatus.textContent = 'Ajustes restaurados para o padrão.';
+      });
+
+      const galleryDialog = document.getElementById('galleryDialog');
+      const galleryPreviewImg = document.getElementById('galleryPreviewImg');
+      const closeGalleryDialog = document.getElementById('closeGalleryDialog');
+      let galleryBlobUrl = null;
+
+      function closeGalleryModal() {
+        if (galleryDialog.open) galleryDialog.close();
+        if (galleryBlobUrl) {
+          URL.revokeObjectURL(galleryBlobUrl);
+          galleryBlobUrl = null;
+        }
+      }
+
+      closeGalleryDialog.addEventListener('click', closeGalleryModal);
+      galleryDialog.addEventListener('click', (e) => {
+        if (e.target === galleryDialog) closeGalleryModal();
+      });
+
+      const isMobileTouch = () =>
+        (navigator.maxTouchPoints > 0 && window.matchMedia('(pointer: coarse)').matches) ||
+        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+
+      if (isMobileTouch()) {
+        const hint = document.getElementById('stageHint');
+        if (hint) hint.textContent = 'Arraste ou pince para enquadrar';
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+
+      // High-Resolution 1920x1920 Export (PNG & JPG share the exact same WebGL frame; mobile saves via Galeria/Share Sheet)
+      function exportImage(format) {
+        if (!state.hasImage) return;
+        // Freeze the current live-camera frame so the export cannot race the video texture updates.
+        if (cameraStream && cameraVideo && cameraCanvasCtx) {
+          cameraCanvasCtx.drawImage(cameraVideo, 0, 0, cameraCanvas.width, cameraCanvas.height);
+          uploadSourceToTexture(cameraCanvas, cameraCanvas.width, cameraCanvas.height, true);
+          stopCamera(false);
+          cameraStatus.textContent = 'Quadro da câmera congelado para exportação.';
+        }
+        const isJpg = format === 'jpeg';
+        const mime = isJpg ? 'image/jpeg' : 'image/png';
+        const ext = isJpg ? 'jpg' : 'png';
+        const prevCompare = state.compareOriginal;
+        const oldWidth = canvas.width;
+        const oldHeight = canvas.height;
+        state.compareOriginal = false;
+
+        canvas.width = exportSize;
+        canvas.height = exportSize;
+        render();
+        gl.finish();
+
+        let exportCanvas = canvas;
+        if (isJpg && state.bgMode === 0) {
+          exportCanvas = document.createElement('canvas');
+          exportCanvas.width = exportSize;
+          exportCanvas.height = exportSize;
+          const ectx = exportCanvas.getContext('2d');
+          ectx.fillStyle = '#ffffff';
+          ectx.fillRect(0, 0, exportSize, exportSize);
+          ectx.drawImage(canvas, 0, 0, exportSize, exportSize);
+        }
+
+        exportCanvas.toBlob(async (blob) => {
+          canvas.width = oldWidth;
+          canvas.height = oldHeight;
+          state.compareOriginal = prevCompare;
+          render();
+
+          if (!blob) {
+            exportStatus.textContent = 'Erro ao gerar imagem. Tente uma resolução menor.';
+            return;
+          }
+          const filename = `${state.imageName}-liquid-glass-${exportSize}x${exportSize}.${ext}`;
+          const sizeMB = (blob.size / (1024 * 1024)).toFixed(2);
+
+          if (isMobileTouch()) {
+            try {
+              const file = new File([blob], filename, { type: mime });
+              if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: 'Liquid Glass Booth' });
+                exportStatus.textContent = `Imagem pronta: ${exportSize} × ${exportSize} px (${ext.toUpperCase()}, ${sizeMB} MB).`;
+                return;
+              }
+            } catch (err) {
+              if (err && err.name === 'AbortError') {
+                exportStatus.textContent = 'Salvamento cancelado.';
+                return;
+              }
+            }
+            triggerDownload(blob, filename);
+            if (galleryBlobUrl) URL.revokeObjectURL(galleryBlobUrl);
+            galleryBlobUrl = URL.createObjectURL(blob);
+            galleryPreviewImg.src = galleryBlobUrl;
+            if (typeof galleryDialog.showModal === 'function') galleryDialog.showModal();
+            exportStatus.textContent = `Imagem pronta (${ext.toUpperCase()}, ${sizeMB} MB).`;
+            return;
+          }
+          triggerDownload(blob, filename);
+          exportStatus.textContent = `Exportado em ${exportSize} × ${exportSize} px (${ext.toUpperCase()}, ${sizeMB} MB).`;
+        }, mime, isJpg ? 0.96 : undefined);
+      }
+
+      exportPngBtn.addEventListener('click', () => exportImage('png'));
+      exportJpgBtn.addEventListener('click', () => exportImage('jpeg'));
+
+      // Simple numeric visit counter (uses server-side counter.php when hosted on FTP/PHP; falls back cleanly to localStorage offline)
+      async function initVisitCounter() {
+        const el = document.getElementById('visitCounter');
+        if (!el) return;
+
+        const displayCount = (n) => {
+          const num = Number(n);
+          if (Number.isFinite(num) && num > 0) {
+            el.textContent = num.toLocaleString('pt-BR');
+          }
+        };
+
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          try {
+            const res = await fetch('./counter.php', { cache: 'no-store' });
+            if (res.ok) {
+              const data = await res.json();
+              if (data && typeof data.count === 'number') {
+                displayCount(data.count);
+                return;
+              }
+            }
+          } catch {}
+        }
+
+        // Offline / static fallback
+        try {
+          const key = 'braghetto_liquid_glass_visits';
+          const next = (parseInt(localStorage.getItem(key) || '0', 10) || 0) + 1;
+          localStorage.setItem(key, String(next));
+          displayCount(next);
+        } catch {
+          displayCount(1);
+        }
+      }
+
+      // Initialize
+      syncAllSliders();
+      syncShapeClass();
+      createPlaceholderTexture();
+      render();
+      initVisitCounter();
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
