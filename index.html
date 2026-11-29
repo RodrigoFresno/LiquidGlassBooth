@@ -1021,9 +1021,9 @@
       body { height: 100svh; min-height: 100svh; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); }
       .app-shell { height: 100%; min-height: 0; gap: 8px; }
       .app-header { flex: 0 0 auto; min-height: 42px; }
-      .workspace { flex: 1 1 auto; min-height: 0; height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 48svh) minmax(0, 1fr); gap: 8px; }
-      .stage-panel { position: relative; top: auto; z-index: 2; min-height: 0; height: 100%; padding: 7px 10px; gap: 4px; overflow: hidden; }
-      .stage-wrapper { width: auto; height: min(100%, 46svh); max-width: min(100%, 46svh); max-height: 46svh; aspect-ratio: 1 / 1; padding: 7px; }
+      .workspace { flex: 1 1 auto; min-height: 0; height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(220px, 54svh) minmax(0, 1fr); gap: 8px; }
+      .stage-panel { position: relative; top: auto; z-index: 2; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; min-height: 0; height: 100%; padding: 7px 10px; gap: 4px; overflow: hidden; }
+      .stage-wrapper { width: min(100%, calc(54svh - 34px)); height: auto; max-width: calc(54svh - 34px); max-height: calc(54svh - 34px); aspect-ratio: 1 / 1; padding: 7px; flex: none; }
       .stage-footer { min-height: 18px; }
       .stage-hint { font-size: .68rem; }
       .controls-panel { background: rgba(255,255,255,.76); -webkit-backdrop-filter: blur(20px) saturate(160%); backdrop-filter: blur(20px) saturate(160%); height: 100%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 10px; gap: 9px; scrollbar-gutter: stable; }
@@ -1033,13 +1033,15 @@
     @media (max-width: 420px) {
       .brand { min-height: 40px; padding: .58rem 1.2rem; }
       .brand h1 { font-size: .92rem; }
-      .workspace { grid-template-rows: minmax(210px, 48svh) minmax(0, 1fr); }
-      .stage-wrapper { height: min(100%, 44svh); max-height: 44svh; }
-      .camera-actions { grid-template-columns: 1fr 1fr; }
+      .workspace { grid-template-rows: minmax(210px, 54svh) minmax(0, 1fr); }
+      .stage-wrapper { width: min(100%, calc(54svh - 34px)); max-width: calc(54svh - 34px); max-height: calc(54svh - 34px); }
+      .camera-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     .upload-row > .btn { flex: 1 1 0; min-width: 0; width: auto; }
-    .camera-actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .camera-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .mirror-row { display: flex; justify-content: flex-end; }
+    .mirror-row .btn { min-height: 38px; padding: 7px 14px; font-size: .78rem; }
     .camera-actions[hidden] { display: none !important; }
     .camera-status { font-size: .76rem; color: var(--text-secondary); text-align: center; min-height: 1.1em; }
     #cameraBtn[aria-pressed="true"] { border-color: #2563eb; background: #eff6ff; color: #1d4ed8; }
@@ -1134,8 +1136,8 @@
           <button type="button" id="switchCameraBtn" class="btn btn-secondary">Virar câmera</button>
           <button type="button" id="capturePhotoBtn" class="btn btn-secondary">Capturar foto</button>
           <button type="button" id="stopCameraBtn" class="btn btn-secondary">Desligar câmera</button>
-          <button type="button" id="mirrorCameraBtn" class="btn btn-secondary" aria-pressed="false">Espelhar: não</button>
         </div>
+        <div class="mirror-row"><button type="button" id="mirrorCameraBtn" class="btn btn-secondary" aria-pressed="false">Espelhar câmera: não</button></div>
         <div id="cameraStatus" class="camera-status" role="status" aria-live="polite"></div>
 
 
@@ -2112,7 +2114,7 @@
       mirrorCameraBtn.addEventListener('click', () => {
         cameraMirrored = !cameraMirrored;
         mirrorCameraBtn.setAttribute('aria-pressed', String(cameraMirrored));
-        mirrorCameraBtn.textContent = cameraMirrored ? 'Espelhar: sim' : 'Espelhar: não';
+        mirrorCameraBtn.textContent = cameraMirrored ? 'Espelhar câmera: sim' : 'Espelhar câmera: não';
         if (cameraStream) {
           drawCameraToCanvas();
           uploadSourceToTexture(cameraCanvas, cameraCanvas.width, cameraCanvas.height, false);
